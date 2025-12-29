@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartGrid AI</title>
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+</head>
+<body class="landing-body">
+
+<nav class="navbar">
+    <h2>⚡ SmartGrid AI</h2>
+    <div>
+        
+       <a href="{% url 'login' %}">Login</a>
+<a href="{% url 'register' %}">Register</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-text">
+        <h1>AI-Powered Smart Grid Forecasting</h1>
+        <p>
+            Forecast electricity demand, detect peak loads, analyze historical usage,
+            receive smart alerts, optimize costs, and monitor grid health using AI & ML.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{% url 'login' %}" class="btn-primary">Get Started</a>
+          
+        </div>
+    </div>
+
+    <div class="hero-gif">
+        <img src="{% static 'images\Isometric data analysis.gif' %}">
+    </div>
+</section>
+
+<section class="features">
+    <h2>All Features Included</h2>
+
+    <div class="feature-grid">
+        <div class="feature-card">🔮 Load Forecasting</div>
+        <div class="feature-card">⚡ Peak Load Detection</div>
+        <div class="feature-card">📊 User Insights</div>
+        <div class="feature-card">🚨 Anomaly Detection</div>
+        <div class="feature-card">💰 Cost Optimization</div>
+        <div class="feature-card">🌱 Renewable Forecasting</div>
+        <div class="feature-card">🌍 Carbon Footprint</div>
+        <div class="feature-card">📈 Historical Comparison</div>
+        <div class="feature-card">🔔 Alerts & Notifications</div>
+    </div>
+</section>
+
+<section class="cta">
+    <h2>Upload Your Data & Get Insights</h2>
+    <a href="{% url 'login' %}" class="btn-primary">Upload CSV / Excel</a>
+</section>
+<section class="story-carousel">
+  <h2>Why SmartGrid AI?</h2>
+  <p class="subtitle">Designed for real-world energy intelligence</p>
+
+  <div class="story-wrapper">
+    <button class="story-nav left" onclick="moveStory(-1)">‹</button>
+
+    <div class="story-track" id="storyTrack">
+      <div class="story-card">
+        <h3>👥 Who is this for?</h3>
+        <p>
+          SmartGrid AI is built for utilities, energy analysts, facility managers,
+          and sustainability teams who need data-driven energy decisions.
+        </p>
+      </div>
+
+      <div class="story-card">
+        <h3>⚙️ How it works</h3>
+        <p>
+          Upload your energy data → AI models forecast demand, detect anomalies,
+          and generate actionable insights in real time.
+        </p>
+      </div>
+
+      <div class="story-card">
+        <h3>🛡 Why trust SmartGrid AI?</h3>
+        <p>
+          Built using proven ML models, transparent analytics, and explainable
+          alerts — no black-box decisions.
+        </p>
+      </div>
+
+      <div class="story-card">
+        <h3>📊 Visual Metrics</h3>
+        <p>
+          Interactive charts for usage trends, cost impact, peak loads, and
+          seasonal comparisons — all easy to understand.
+        </p>
+      </div>
+
+      <div class="story-card">
+        <h3>🚨 Alerts Preview</h3>
+        <p>
+          Get intelligent alerts with clear reasons, impact analysis, and
+          recommended actions — not just warnings.
+        </p>
+      </div>
+
+      <div class="story-card">
+        <h3>🔐 Data Privacy & Security</h3>
+        <p>
+          Your data stays private. Files are processed securely per session and
+          never shared or reused.
+        </p>
+      </div>
+
+      <div class="story-card highlight">
+        <h3>🚀 Get Started Today</h3>
+        <p>
+          Upload your CSV or Excel file and start analyzing your energy usage
+          within seconds.
+        </p>
+        <a href="{% url 'login' %}" class="cta-btn">Try SmartGrid AI</a>
+      </div>
+    </div>
+
+    <button class="story-nav right" onclick="moveStory(1)">›</button>
+  </div>
+</section>
+
+
+<footer>
+    © 2025 SmartGrid AI
+</footer>
+<script>
+ 
+const cards = Array.from(document.querySelectorAll(".story-card"));
+let currentIndex = Math.floor(cards.length / 2);
+
+function updateCarousel() {
+  cards.forEach((card, i) => {
+    card.classList.remove("center", "left", "right", "far");
+
+    if (i === currentIndex) {
+      card.classList.add("center");
+    } else if (i === currentIndex - 1) {
+      card.classList.add("left");
+    } else if (i === currentIndex + 1) {
+      card.classList.add("right");
+    } else {
+      card.classList.add("far");
+    }
+  });
+}
+
+function moveStory(direction) {
+  currentIndex += direction;
+  if (currentIndex < 0) currentIndex = cards.length - 1;
+  if (currentIndex >= cards.length) currentIndex = 0;
+  updateCarousel();
+}
+
+updateCarousel();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/dashbaord.css' %}">
+<div class="dashboard-wrapper">
+<div class="dash-header">
+    <h1>Smart Grid Dashboard</h1>
+    <p>Electricity usage visualization from uploaded data</p>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+    <div class="kpi-card">🔮 Next Forecast<br><span>{{ forecast.0|default:"--" }}</span></div>
+    <div class="kpi-card">⚡ Peak Events<br><span>{{ peaks|length }}</span></div>
+    <div class="kpi-card">🚨 Anomalies<br><span>{{ anomalies|length }}</span></div>
+    <div class="kpi-card">💰 Estimated Cost<br><span>₹ {{ cost }}</span></div>
+    <div class="kpi-card">🌍 Carbon Impact<br><span>{{ carbon }} kg</span></div>
+</div>
+
+<div class="dashboard-grid">
+
+    <!-- LEFT -->
+    <div class="charts-left">
+
+        <!-- ===== LINE CHART ===== -->
+        <div class="chart-box large">
+            <h3>Usage Trend (Line Chart)</h3>
+            <canvas id="lineChart"></canvas>
+
+            <p class="chart-insight">
+                📌 <strong>Insight:</strong>
+                Electricity usage varies over time. Red dots show peak demand, orange dots show anomalies,
+                and the dotted blue line predicts upcoming usage.
+            </p>
+        </div>
+
+        <div class="chart-row">
+            <div class="chart-box">
+                <h3>Usage Distribution (Bar)</h3>
+                <canvas id="barChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h3>Usage Contribution (Pie)</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+       <!-- ================= HISTORICAL COMPARISON ================= -->
+<div class="chart-box">
+    <h3>📈 Historical Comparison</h3>
+
+    <!-- Visual Delta -->
+    <div class="history-bars">
+        <div>
+            <span>Past Avg</span>
+            <div class="bar">
+                <div class="fill past"
+                     style="width: {{ history.past_avg|floatformat:0 }}%;">
+                </div>
+            </div>
+            <small>{{ history.past_avg }} kWh</small>
+        </div>
+
+        <div>
+            <span>Present Avg</span>
+            <div class="bar">
+                <div class="fill present"
+                     style="width: {{ history.present_avg|floatformat:0 }}%;">
+                </div>
+            </div>
+            <small>{{ history.present_avg }} kWh</small>
+        </div>
+    </div>
+
+    <!-- Direction Badge -->
+    <div class="trend-badge
+        {% if history.trend == 'Increasing' %}danger
+        {% elif history.trend == 'Decreasing' %}success
+        {% else %}warning{% endif %}">
+        {% if history.trend == 'Increasing' %}
+            🔴 High Consumption
+        {% elif history.trend == 'Decreasing' %}
+            🟢 Improved Efficiency
+        {% else %}
+            🟡 Normal Usage
+        {% endif %}
+    </div>
+
+    <!-- Key Metrics -->
+    <p><strong>Change:</strong> {{ history.change_percent }}%</p>
+    <p><strong>Estimated Cost Change:</strong>
+        ₹{{ history.present_avg|floatformat:0|add:"0" }}
+        vs ₹{{ history.past_avg|floatformat:0|add:"0" }}
+    </p>
+    <p><strong>Carbon Impact Change:</strong>
+        {{ history.present_avg|floatformat:1 }} kg → {{ history.past_avg|floatformat:1 }} kg
+    </p>
+
+    <!-- Human Insight -->
+    <p class="chart-insight">
+        📌 <strong>Insight:</strong>
+        Recent electricity usage is
+        {% if history.trend == 'Increasing' %}
+            significantly higher than earlier periods, indicating increased demand or inefficiency.
+        {% elif history.trend == 'Decreasing' %}
+            lower than earlier periods, showing improved energy efficiency.
+        {% else %}
+            stable compared to earlier periods.
+        {% endif %}
+    </p>
+</div>
+
+<!-- ================= SEASONAL COMPARISON ================= -->
+<div class="chart-box">
+    <h3>🗓 Seasonal Comparison</h3>
+
+    <ul class="season-list">
+        {% for season, value in seasonal.items %}
+        <li>
+            <strong>
+                {% if forloop.first %}Early Period
+                {% elif forloop.counter == 2 %}Mid Period
+                {% elif forloop.counter == 3 %}Peak Period
+                {% else %}Low Demand Period
+                {% endif %}
+            </strong>
+
+            <span>{{ value }} kWh</span>
+            <small>
+                💰 ₹{{ value|floatformat:0|add:"0" }}
+                • 🌍 {{ value|floatformat:1 }} kg CO₂
+            </small>
+
+            {% if forloop.counter == 3 %}
+                <em class="season-tag peak">🔥 Highest Usage</em>
+            {% elif forloop.last %}
+                <em class="season-tag best">🌱 Most Efficient</em>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Recommendation -->
+    <p class="chart-insight">
+        💡 <strong>Recommendation:</strong>
+        Shift heavy electricity usage away from peak periods to reduce cost and carbon emissions.
+    </p>
+</div>
+
+
+        <!-- ALERTS -->
+        <div class="alerts-section">
+            <h2>🔔 Alerts & Notifications</h2>
+            <div class="alerts-grid">
+                {% for alert in alerts %}
+                <div class="alert-card {{ alert.level }}">
+                    <h4>{{ alert.type|title }} Alert</h4>
+                    <p>{{ alert.message }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel">
+        <div class="side-card">
+            <h4>Data Status</h4>
+            <div class="circle"></div>
+            <p>Visualized</p>
+        </div>
+    </div>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+/* ================= SHARED DATA ================= */
+const chartData = {{ chart_data|safe }};
+const avgUsage = {{ avg_usage }};
+const rate = {{ rate_per_unit }};
+const emission = {{ emission_factor }};
+const forecast = {{ forecast_line|safe }};
+
+const labels = chartData.labels.map(i => `Interval ${i}`);
+const values = chartData.values;
+
+/* ================= LINE CHART (UNCHANGED LOGIC) ================= */
+const peakPoints = values.map(v => v > avgUsage * 1.4 ? v : null);
+const anomalyPoints = values.map(v => v > avgUsage * 1.6 ? v : null);
+const forecastLabels = forecast.map((_, i) => `Forecast ${i+1}`);
+
+new Chart(document.getElementById("lineChart"), {
+    type: "line",
+    data: {
+        labels: [...labels, ...forecastLabels],
+        datasets: [
+            {
+                label: "Electricity Usage",
+                data: [...values, ...Array(forecast.length).fill(null)],
+                borderColor: "#22c55e",
+                backgroundColor: "rgba(34,197,94,0.25)",
+                tension: 0.4,
+                fill: true
+            },
+            {
+                label: "Forecast",
+                data: [...Array(values.length).fill(null), ...forecast],
+                borderColor: "#2563eb",
+                borderDash: [6,6],
+                tension: 0.4
+            },
+            {
+                label: "Average Usage",
+                data: Array(labels.length + forecastLabels.length).fill(avgUsage),
+                borderColor: "#6b7280",
+                borderDash: [4,4]
+            },
+            {
+                label: "Peak Load",
+                data: peakPoints,
+                showLine: false,
+                pointRadius: 6,
+                pointBackgroundColor: "red"
+            },
+            {
+                label: "Anomaly",
+                data: anomalyPoints,
+                showLine: false,
+                pointRadius: 6,
+                pointBackgroundColor: "orange"
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    label: ctx => {
+                        if (!ctx.raw) return null;
+                        return [
+                            `Usage: ${ctx.raw} kWh`,
+                            `Cost: ₹${(ctx.raw * rate).toFixed(2)}`,
+                            `Carbon: ${(ctx.raw * emission).toFixed(2)} kg`
+                        ];
+                    }
+                }
+            }
+        }
+    }
+});
+
+/* ================= BAR CHART : DISTRIBUTION ================= */
+const low = values.filter(v => v <= avgUsage * 0.8).length;
+const medium = values.filter(v => v > avgUsage * 0.8 && v <= avgUsage * 1.4).length;
+const high = values.filter(v => v > avgUsage * 1.4).length;
+
+new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: {
+        labels: ["Low Usage", "Medium Usage", "High Usage"],
+        datasets: [{
+            data: [low, medium, high],
+            backgroundColor: ["#bbf7d0", "#34d399", "#ef4444"],
+            borderRadius: 10
+        }]
+    },
+    options: {
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    label: ctx => [
+                        `Intervals: ${ctx.raw}`,
+                        `Avg Cost: ₹${(avgUsage * rate).toFixed(2)}`,
+                        `Avg Carbon: ${(avgUsage * emission).toFixed(2)} kg`
+                    ]
+                }
+            }
+        }
+    }
+});
+
+/* ================= PIE / DONUT : CONTRIBUTION ================= */
+const sorted = [...values].sort((a, b) => b - a);
+const top5 = sorted.slice(0, 5);
+const others = sorted.slice(5).reduce((a, b) => a + b, 0);
+
+const pieLabels = top5.map((_, i) => `Interval ${i+1}`);
+if (others > 0) pieLabels.push("Others");
+
+const pieValues = [...top5];
+if (others > 0) pieValues.push(others);
+
+const totalUsage = values.reduce((a, b) => a + b, 0);
+
+new Chart(document.getElementById("pieChart"), {
+    type: "doughnut",
+    data: {
+        labels: pieLabels,
+        datasets: [{
+            data: pieValues,
+            backgroundColor: [
+                "#14532d", "#166534", "#22c55e",
+                "#4ade80", "#86efac", "#d1d5db"
+            ]
+        }]
+    },
+    options: {
+        cutout: "65%",
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    label: ctx => {
+                        const percent = ((ctx.raw / totalUsage) * 100).toFixed(1);
+                        return [
+                            `${ctx.label}`,
+                            `Usage: ${ctx.raw.toFixed(2)} kWh`,
+                            `Share: ${percent}%`,
+                            `Cost: ₹${(ctx.raw * rate).toFixed(2)}`,
+                            `Carbon: ${(ctx.raw * emission).toFixed(2)} kg`
+                        ];
+                    }
+                }
+            }
+        }
+    }
+});
+/* ================= SMART HOVER INSIGHTS (ADDITIVE ONLY) ================= */
+
+// Pre-calculate insights
+const maxUsage = Math.max(...values);
+const maxIndex = values.indexOf(maxUsage);
+const maxLabel = labels[maxIndex];
+
+// ---------- LINE CHART HOVER INSIGHT ----------
+Chart.register({
+  id: "lineHoverInsight",
+  afterEvent(chart, args) {
+    if (chart.canvas.id !== "lineChart") return;
+
+    const points = chart.getElementsAtEventForMode(
+      args.event,
+      "nearest",
+      { intersect: true },
+      false
+    );
+
+    if (points.length) {
+      const value = chart.data.datasets[0].data[points[0].index];
+      if (!value) return;
+
+      let insight = "Normal usage";
+
+      if (value === maxUsage) {
+        insight = "🔥 Highest usage (Peak interval)";
+      } else if (value > avgUsage * 1.4) {
+        insight = "⚠️ High usage zone";
+      }
+
+      chart.canvas.title =
+        `${insight}\n` +
+        `Usage: ${value} kWh\n` +
+        `Above Avg: ${((value / avgUsage - 1) * 100).toFixed(1)}%`;
+    } else {
+      chart.canvas.title = "";
+    }
+  }
+});
+
+// ---------- BAR CHART HOVER INSIGHT ----------
+Chart.register({
+  id: "barHoverInsight",
+  afterEvent(chart, args) {
+    if (chart.canvas.id !== "barChart") return;
+
+    const bars = chart.getElementsAtEventForMode(
+      args.event,
+      "nearest",
+      { intersect: true },
+      false
+    );
+
+    if (bars.length) {
+      const label = chart.data.labels[bars[0].index];
+      let insight = "";
+
+      if (label === "High Usage") {
+        insight = "🔥 This range contains peak-demand intervals";
+      } else if (label === "Medium Usage") {
+        insight = "⚠️ Moderate consumption range";
+      } else {
+        insight = "✅ Safe consumption range";
+      }
+
+      chart.canvas.title = insight;
+    } else {
+      chart.canvas.title = "";
+    }
+  }
+});
+
+// ---------- PIE CHART HOVER INSIGHT ----------
+Chart.register({
+  id: "pieHoverInsight",
+  afterEvent(chart, args) {
+    if (chart.canvas.id !== "pieChart") return;
+
+    const slices = chart.getElementsAtEventForMode(
+      args.event,
+      "nearest",
+      { intersect: true },
+      false
+    );
+
+    if (slices.length) {
+      const value = chart.data.datasets[0].data[slices[0].index];
+      const label = chart.data.labels[slices[0].index];
+
+      if (value === Math.max(...chart.data.datasets[0].data)) {
+        chart.canvas.title = "⚡ Highest contributor to total usage";
+      } else {
+        chart.canvas.title = `${label} contribution`;
+      }
+    } else {
+      chart.canvas.title = "";
+    }
+  }
+});
+</script>
+
+{% endblock %}

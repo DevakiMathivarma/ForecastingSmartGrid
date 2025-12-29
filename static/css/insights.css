@@ -1,0 +1,66 @@
+body {
+  margin: 0;
+  background: linear-gradient(180deg,#195a7d,#0b1c2d);
+  color: #fff;
+  font-family: Inter, Arial;
+}
+
+.sidebar {
+  width:240px;
+  background:linear-gradient(180deg,#1a1446,#09072e);
+  padding:24px;
+}
+
+.back-btn {
+
+  color: #4fd1ff;
+  text-decoration: none;
+  font-weight: 600;
+  z-index: 10;
+}
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar h2 span {color:#ff4d6d;font-size:12px}
+
+.sidebar a {
+  display:block;
+  padding:14px;
+  cursor:pointer;
+  opacity:.7;
+}
+
+.sidebar a.active {opacity:1;border-left:3px solid #3df5c6}
+
+main {flex:1;padding:30px}
+
+header {display:flex;justify-content:space-between}
+
+.toggle button {
+  background:#2d5f7a;
+  border:none;
+  color:#fff;
+  padding:6px 14px;
+  margin-right:6px;
+  cursor:pointer;
+}
+
+.toggle .active {background:#0ea5e9}
+
+.section {display:none}
+.section.active {display:block}
+
+.kpis {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
+  margin-bottom:20px;
+}
+
+.card {
+  background:linear-gradient(180deg,#1b2b5c,#0e1b3d);
+  padding:20px;
+  border-radius:14px;
+  box-shadow:0 25px 60px rgba(0,0,0,.45);
+}

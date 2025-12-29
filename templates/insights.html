@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Energy Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'css/insights.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+
+<body>
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <h2>SMART GRID<span>AI</span></h2>
+            <a data-target="dashboard" class="active">Dashboard</a>
+            <a data-target="cost">Cost</a>
+            <a data-target="appliances">Appliances</a>
+            <a data-target="emissions">Emissions</a>
+        </aside>
+
+        <!-- MAIN -->
+        <main>
+
+            <header>
+                <h1>Energy Dashboard</h1>
+                <div class="toggle">
+                    <button data-range="day" class="active">DAY</button>
+                    <button data-range="month">MONTH</button>
+                    <button data-range="year">YEAR</button>
+                </div>
+                  <a href="{% url 'dashboard' %}" class="back-btn">← Back To Home</a>
+            </header>
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="section active">
+                <div class="kpis">
+                    <div class="card">Total Usage<br><span>{{ total_usage }} kWh</span></div>
+                    <div class="card">Avg Usage<br><span>{{ avg_usage }} kWh</span></div>
+                    <div class="card">Cost<br><span>₹{{ cost }}</span></div>
+                    <div class="card">Carbon<br><span>{{ carbon }} kg</span></div>
+                </div>
+                <div class="card"><canvas id="usageChart"></canvas></div>
+            </section>
+
+            <!-- COST -->
+            <section id="cost" class="section">
+                <div class="card"><canvas id="costChart"></canvas></div>
+            </section>
+
+            <!-- APPLIANCES -->
+            <section id="appliances" class="section">
+                <div class="card"><canvas id="applianceChart"></canvas></div>
+            </section>
+
+            <!-- EMISSIONS -->
+            <section id="emissions" class="section">
+                <div class="card"><canvas id="carbonChart"></canvas></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ✅ FIXED DJANGO SYNTAX -->
+    <script>
+        window.DASHBOARD_DATA = {
+            day: {{ day|default:"{}"|safe }},
+            month: {{ month|default:"{}"|safe }},
+            year: {{ year|default:"{}"|safe }},
+            appliances: {{ appliances|default:"{}"|safe }}
+        };
+    </script>
+
+    <!-- ✅ FIXED DJANGO SYNTAX -->
+    <script>
+        window.COST_DATA = {
+            day: {{ cost_day|default:"{}"|safe }},
+            month: {{ cost_month|default:"{}"|safe }},
+            year: {{ cost_year|default:"{}"|safe }}
+        };
+    </script>
+
+    <script src="{% static 'js/insights.js' %}"></script>
+</body>
+
+</html>

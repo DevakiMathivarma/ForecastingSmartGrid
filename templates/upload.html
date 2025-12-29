@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+/* ================= UPLOAD PAGE STYLES ================= */
+
+.upload-header {
+    margin-bottom: 28px;
+}
+
+.upload-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #22c55e;
+    margin-bottom: 6px;
+}
+
+.upload-header p {
+    color: #6b7280;
+    font-size: 15px;
+}
+
+/* Upload Card */
+.upload-box {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 18px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.12);
+    max-width: 520px;
+    margin-bottom: 40px;
+}
+
+/* Messages */
+.upload-msg {
+    background: linear-gradient(90deg, #dcfce7, #bbf7d0);
+    color: #166534;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+
+/* Upload Form */
+.upload-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.upload-box input[type="file"] {
+    padding: 12px;
+    border: 2px dashed #22c55e;
+    border-radius: 12px;
+    font-size: 14px;
+    background: #f0fdf4;
+    cursor: pointer;
+}
+
+.upload-box button {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.upload-box button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(34,197,94,0.35);
+}
+
+/* ================= PREVIEW TABLE ================= */
+
+.preview-section {
+    background: #ffffff;
+    padding: 26px;
+    border-radius: 18px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.12);
+}
+
+.preview-section h3 {
+    margin-bottom: 16px;
+    color: #111827;
+    font-size: 20px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 14px;
+}
+
+.preview-section table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.preview-section thead {
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    color: white;
+}
+
+.preview-section th,
+.preview-section td {
+    padding: 12px 14px;
+    font-size: 14px;
+    text-align: left;
+}
+
+.preview-section tbody tr {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.preview-section tbody tr:hover {
+    background: #f0fdf4;
+}
+
+/* Smooth appearance */
+.upload-box,
+.preview-section {
+    animation: fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+<!-- ================= CONTENT ================= -->
+
+<div class="upload-header">
+    <h1>Upload Electricity Usage Data</h1>
+    <p>Upload CSV or Excel files exported from smart meters</p>
+</div>
+
+<div class="upload-box">
+
+    {% for message in messages %}
+        <p class="upload-msg">{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="data_file" accept=".csv,.xlsx" required>
+        <button type="submit">Upload File</button>
+    </form>
+
+</div>
+
+{% if preview %}
+<div class="preview-section">
+    <h3>Data Preview</h3>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    {% for col in columns %}
+                        <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in preview %}
+                    <tr>
+                        {% for cell in row %}
+                            <td>{{ cell }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">
+  Go to Dashboard
+</a>
+</div>
+{% endif %}
+
+{% endblock %}

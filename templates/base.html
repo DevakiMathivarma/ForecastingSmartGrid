@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartGrid AI</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>⚡ SmartGrid </h2>
+        <ul>
+         <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li><a href="{% url 'upload' %}">Upload Data</a></li>
+<li><a href="{% url 'insights' %}">Insights</a></li>
+<li><a href="{% url 'alerts' %}">Alerts</a></li>
+<li><a href="{% url 'reports' %}">Reports</a></li>
+ <li style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px;">
+                <a href="{% url 'logout' %}" style="color:#ffb4b4;">
+                    🚪 Logout
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+
+</body>
+</html>

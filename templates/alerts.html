@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Smart Grid Alerts</title>
+
+  <link rel="stylesheet" href="{% static 'css/alerts.css' %}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<a href="{% url 'dashboard' %}" class="back-btn">← Back to Dashboard</a>
+
+<div class="alerts-overlay">
+  <div class="alerts-container">
+
+    <!-- LEFT: ALERT LIST -->
+    <div class="alerts-float">
+      {% for alert in alerts %}
+      <div class="alert-card {{ alert.level }}" data-id="{{ alert.id }}">
+        <h4>{{ alert.icon }} {{ alert.title }}</h4>
+        <p>{{ alert.summary }}</p>
+        <span class="why">Click to view details</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- RIGHT: DETAILS -->
+    <div class="alerts-detail empty">
+      <h2 id="detail-title">Select an alert</h2>
+
+      <!-- CHART -->
+      <div class="chart-box">
+        <canvas id="alertChart"></canvas>
+      </div>
+
+      <!-- EXPLANATION -->
+      <p id="chart-explanation" class="chart-explanation">
+        Click an alert to see usage comparison and explanation.
+      </p>
+
+      <h4>Reason</h4>
+      <ul id="detail-reasons"></ul>
+
+      <h4>Recommended Action</h4>
+      <ul id="detail-actions"></ul>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  window.ALERT_DATA = {{ alerts_json|safe }};
+</script>
+<script src="{% static 'js/alerts.js' %}"></script>
+
+</body>
+</html>

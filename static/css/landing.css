@@ -1,0 +1,406 @@
+/* ===============================
+   GLOBAL RESET & BASE
+================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(135deg, #ecfeff, #f0fdfa);
+    color: #064e3b;
+    overflow-x: hidden;
+}
+
+/* ===============================
+   NAVBAR
+================================ */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 60px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    animation: slideDown 0.8s ease;
+}
+
+.navbar h2 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.navbar a {
+    margin-left: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    color: #0f766e;
+    position: relative;
+}
+
+.navbar a::after {
+    content: "";
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    left: 0;
+    bottom: -5px;
+    background: #22c55e;
+    transition: 0.3s;
+}
+
+.navbar a:hover::after {
+    width: 100%;
+}
+
+/* ===============================
+   HERO SECTION
+================================ */
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 80px 90px;
+    min-height: 90vh;
+}
+
+.hero-text {
+    max-width: 600px;
+    animation: fadeLeft 1.1s ease;
+}
+
+.hero-text h1 {
+    font-size: 48px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero-text p {
+    font-size: 18px;
+    line-height: 1.7;
+    color: #065f46;
+}
+
+.hero-buttons {
+    margin-top: 30px;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 14px 30px;
+    border-radius: 30px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-right: 15px;
+    transition: all 0.4s ease;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #22c55e, #4ade80);
+    color: white;
+    box-shadow: 0 12px 25px rgba(34,197,94,0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(34,197,94,0.6);
+}
+
+.btn-secondary {
+    border: 2px solid #22c55e;
+    color: #22c55e;
+}
+
+.btn-secondary:hover {
+    background: #22c55e;
+    color: white;
+}
+
+/* ===============================
+   HERO GIF
+================================ */
+.hero-gif img {
+    width: 420px;
+    animation: float 4s infinite ease-in-out;
+    filter: drop-shadow(0 20px 30px rgba(0,0,0,0.2));
+}
+
+/* ===============================
+   FEATURES SECTION
+================================ */
+.features {
+    padding: 80px 70px;
+    background: white;
+    text-align: center;
+}
+
+.features h2 {
+    font-size: 36px;
+    margin-bottom: 50px;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 30px;
+}
+
+.feature-card {
+    background: linear-gradient(135deg, #ecfeff, #ffffff);
+    padding: 30px;
+    border-radius: 22px;
+    font-size: 18px;
+    font-weight: 600;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+    animation: popUp 0.6s ease forwards;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.12);
+}
+
+/* ===============================
+   CTA SECTION
+================================ */
+.cta {
+    padding: 80px 40px;
+    background: linear-gradient(135deg, #064e3b, #0f766e);
+    text-align: center;
+    color: white;
+}
+
+.cta h2 {
+    font-size: 34px;
+    margin-bottom: 20px;
+}
+
+/* ===============================
+   FOOTER
+================================ */
+footer {
+    background: #022c22;
+    color: #d1fae5;
+    text-align: center;
+    padding: 18px;
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+@media (max-width: 992px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-gif img {
+        margin-top: 40px;
+        width: 320px;
+    }
+
+    .navbar {
+        padding: 15px 30px;
+    }
+}
+
+/* ===============================
+   ANIMATIONS
+================================ */
+@keyframes fadeLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes popUp {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-18px); }
+    100% { transform: translateY(0); }
+}
+
+
+/* carosal */
+/* =======================
+   SECTION BASE
+   ======================= */
+.story-carousel {
+  padding: 80px 20px;
+  background: linear-gradient(180deg, #071a2b, #020617);
+  color: #e5f2ff;
+  text-align: center;
+}
+
+.story-carousel h2 {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.story-carousel .subtitle {
+  opacity: 0.85;
+  margin-bottom: 80px;
+}
+
+/* =======================
+   WRAPPER & TRACK
+   ======================= */
+.story-wrapper {
+  position: relative;
+  max-width: 1200px;        /* slightly wider container */
+  margin: 30px auto;
+  perspective: 1400px;      /* stronger depth */
+}
+
+.story-track {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 40px;                /* more breathing space */
+  transform-style: preserve-3d;
+}
+
+/* =======================
+   STORY CARD (BASE)
+   ======================= */
+.story-card {
+  width: 400px;
+  min-height: 280px;
+  padding: 28px;
+
+  background: linear-gradient(180deg, #0f3c66, #0b2b46);
+  border-radius: 22px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.45);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+
+  transition: transform 0.6s ease, opacity 0.6s ease;
+  transform-origin: center;
+  opacity: 0.45;
+}
+
+.story-card h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.story-card p {
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+/* =======================
+   HIGHLIGHT CARD
+   ======================= */
+.story-card.highlight {
+  background: linear-gradient(180deg, #2563eb, #1e40af);
+}
+
+/* =======================
+   DEPTH STATES (FIXED)
+   ======================= */
+.story-card.center {
+  transform: translateZ(160px) scale(1.08);
+  opacity: 1;
+}
+
+.story-card.left {
+  transform: translateX(-80px) rotateY(18deg) scale(0.96);
+}
+
+.story-card.right {
+  transform: translateX(80px) rotateY(-18deg) scale(0.96);
+}
+
+.story-card.far {
+  transform: translateZ(-140px) scale(0.9);
+  opacity: 0.25;
+}
+
+/* =======================
+   NAV BUTTONS
+   ======================= */
+.story-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.14);
+  border: none;
+  color: white;
+  font-size: 28px;
+  padding: 12px 18px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.story-nav:hover {
+  background: rgba(255,255,255,0.35);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.story-nav.left {
+  left: -70px;
+}
+
+.story-nav.right {
+  right: -70px;
+}
+
+/* =======================
+   CTA BUTTON
+   ======================= */
+.cta-btn {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 12px 20px;
+  background: #22c55e;
+  color: #041b2f;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(34,197,94,0.4);
+}

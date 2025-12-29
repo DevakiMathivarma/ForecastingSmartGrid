@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>📄 Reports</h1>
+<p>Download analysis reports and view history</p>
+
+<div class="report-actions">
+    <a href="{% url 'export_excel' %}" class="btn-primary">⬇ Export Excel</a>
+    <a href="{% url 'export_pdf' %}" class="btn-secondary">⬇ Export PDF</a>
+</div>
+
+<h2>🕒 History of Runs</h2>
+
+<table>
+    <tr>
+        <th>Date</th>
+        <th>Total Usage</th>
+        <th>Cost</th>
+        <th>Carbon Impact</th>
+    </tr>
+    {% for r in history %}
+    <tr>
+        <td>{{ r.created_at }}</td>
+        <td>{{ r.total_usage }}</td>
+        <td>₹ {{ r.estimated_cost }}</td>
+        <td>{{ r.carbon_impact }} kg</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}
